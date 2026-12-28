@@ -499,14 +499,23 @@ async function loadTripPage(id)
                     <div class = "dayHeaderDiv">
                         <h1>${d.dayDate}</h1>
                         <button class = "editBtn" onclick="editDay(${id},${d.dayNumber})">Edit</button>
+                        <button class = "expandBtn" onclick="expandDay(this)">︾</button>
                     </div>
                     <p>${d.notes || "Add a description!"}</p>
-                    <div class = "activeDiv">${activitiesHTML}</div>
+                    <div class = "activeDiv" hidden>${activitiesHTML}</div>
                 </div>
             `;
         }).join("");
     }
 }
+
+async function expandDay(btn)
+{
+    const activeDiv = btn.closest('.dayDiv').querySelector('.activeDiv');
+    activeDiv.hidden = !activeDiv.hidden;
+    btn.textContent = activeDiv.hidden ? '︾' : '︽';
+}
+
 
 async function deleteTrip(id) 
 {
@@ -1139,6 +1148,7 @@ wraps.addEventListener('pointerup', async () => {
     if(newDay === oldDay) return;
 
     zone.querySelector('.activeDiv').appendChild(el);
+    if(zone.querySelector('.activeDiv').hidden) expandDay(zone.querySelector('.expandBtn'));
     await moveActivity(Number(el.dataset.id), newDay);
 });
 
